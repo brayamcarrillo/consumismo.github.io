@@ -1,0 +1,1093 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Consumismo: ¿Qué nos impulsa a comprar más?</title>
+    <style>
+        :root {
+            --bg-dark: #090d16;
+            --text-light: #f1f5f9;
+            --text-muted: #94a3b8;
+            --primary-cyan: #06b6d4;
+            --accent-purple: #a855f7;
+            --warning-red: #f43f5e;
+            --success-green: #10b981;
+            --card-bg: rgba(15, 23, 42, 0.75);
+            --card-border: rgba(255, 255, 255, 0.06);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-dark);
+            color: var(--text-light);
+            line-height: 1.6;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* Fondo animado interactivo */
+        #bg-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        header {
+            text-align: center;
+            padding: 7rem 1rem 5rem 1rem;
+            position: relative;
+        }
+
+        header h1 {
+            font-size: 4.5rem;
+            text-transform: lowercase;
+            font-weight: 900;
+            margin-bottom: 0.5rem;
+            letter-spacing: -2px;
+            background: linear-gradient(to right, #ffffff, var(--primary-cyan), var(--accent-purple));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            filter: drop-shadow(0 4px 20px rgba(6, 182, 212, 0.25));
+        }
+
+        header p {
+            font-size: 1.3rem;
+            text-transform: uppercase;
+            letter-spacing: 4px;
+            color: var(--text-muted);
+            font-weight: 600;
+        }
+
+        .container {
+            max-width: 1050px;
+            margin: 0 auto 4rem auto;
+            padding: 0 1.5rem;
+        }
+
+        /* Efecto Glassmorphism Avanzado */
+        section {
+            background: var(--card-bg);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            padding: 3rem;
+            margin-bottom: 3rem;
+            border-radius: 20px;
+            border: 1px solid var(--card-border);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5);
+            transform: translateY(50px);
+            opacity: 0;
+            transition: transform 0.9s cubic-bezier(0.1, 0.8, 0.2, 1), opacity 0.9s ease;
+        }
+
+        section.visible {
+            transform: translateY(0);
+            opacity: 1;
+        }
+
+        h2 {
+            color: #ffffff;
+            font-size: 2.2rem;
+            margin-bottom: 2rem;
+            position: relative;
+            display: inline-block;
+            letter-spacing: -0.5px;
+        }
+
+        h2::after {
+            content: '';
+            position: absolute;
+            left: 0;
+            bottom: -8px;
+            width: 65px;
+            height: 4px;
+            background: linear-gradient(to right, var(--primary-cyan), var(--accent-purple));
+            border-radius: 2px;
+        }
+
+        /* Contenedores de Imágenes Críticas de Consumo */
+        .image-wrapper {
+            width: 100%;
+            height: 360px;
+            overflow: hidden;
+            border-radius: 14px;
+            margin-bottom: 2rem;
+            border: 1px solid var(--card-border);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.6);
+            position: relative;
+        }
+
+        .image-wrapper::after {
+            content: '';
+            position: absolute;
+            top:0; left:0; width:100%; height:100%;
+            background: linear-gradient(to bottom, rgba(9,13,22,0.2), rgba(9,13,22,0.6));
+            transition: opacity 0.5s ease;
+        }
+
+        .image-wrapper:hover::after {
+            opacity: 0.3;
+        }
+
+        .web-image {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.7s cubic-bezier(0.1, 0.8, 0.2, 1);
+            filter: grayscale(20%);
+        }
+
+        .image-wrapper:hover .web-image {
+            transform: scale(1.04);
+            filter: grayscale(0%);
+        }
+
+        .definition-container {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 2.5rem;
+            align-items: center;
+        }
+
+        @media (min-width: 768px) {
+            .definition-container {
+                grid-template-columns: 1.3fr 1fr;
+            }
+            .definition-container .image-wrapper {
+                margin-bottom: 0;
+            }
+        }
+
+        .definition-box {
+            font-size: 1.25rem;
+            border-left: 4px solid var(--primary-cyan);
+            padding-left: 1.5rem;
+            color: #e2e8f0;
+        }
+
+        /* Tarjetas de Métodos y Estadísticas */
+        .stats-container {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 1.5rem;
+            margin-top: 1.5rem;
+        }
+
+        @media (min-width: 768px) {
+            .stats-container {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+
+        .stat-card {
+            background: rgba(255, 255, 255, 0.02);
+            padding: 1.75rem;
+            border-radius: 14px;
+            border: 1px solid var(--card-border);
+            transition: all 0.3s ease;
+        }
+
+        .stat-card:hover {
+            border-color: rgba(6, 182, 212, 0.3);
+            background: rgba(255, 255, 255, 0.04);
+            transform: translateY(-3px);
+        }
+
+        .stat-card h3 {
+            font-size: 1.1rem;
+            color: var(--primary-cyan);
+            margin-bottom: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        /* Bloques de Técnicas */
+        .techniques-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 3rem;
+        }
+
+        .tech-card {
+            background: rgba(9, 13, 22, 0.5);
+            border: 1px solid var(--card-border);
+            border-radius: 14px;
+            overflow: hidden;
+            box-shadow: inset 0 0 20px rgba(0,0,0,0.4);
+        }
+
+        .tech-header {
+            padding: 1.5rem;
+            text-align: center;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            border-bottom: 1px solid var(--card-border);
+        }
+
+        .tech-header.t1 { background: linear-gradient(135deg, rgba(6, 182, 212, 0.15), rgba(0,0,0,0)); color: var(--primary-cyan); }
+        .tech-header.t2 { background: linear-gradient(135deg, rgba(168, 85, 247, 0.15), rgba(0,0,0,0)); color: var(--accent-purple); }
+        .tech-header.t3 { background: linear-gradient(135deg, rgba(234, 179, 8, 0.15), rgba(0,0,0,0)); color: #eab308; }
+
+        .tech-meta {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            background: rgba(0, 0, 0, 0.3);
+            padding: 1.25rem;
+            font-size: 0.9rem;
+            gap: 1rem;
+            border-bottom: 1px solid var(--card-border);
+            color: var(--text-muted);
+        }
+
+        .tech-body {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 1.5rem;
+            padding: 2rem;
+        }
+
+        @media (min-width: 768px) {
+            .tech-body {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        .steps-box, .results-box {
+            background: rgba(255, 255, 255, 0.01);
+            padding: 1.5rem;
+            border-radius: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.03);
+        }
+
+        .steps-box h4, .results-box h4 {
+            margin-bottom: 1rem;
+            color: #ffffff;
+            font-size: 1.05rem;
+        }
+
+        ul, ol {
+            padding-left: 1.3rem;
+            color: var(--text-muted);
+        }
+
+        li {
+            margin-bottom: 0.6rem;
+        }
+
+        blockquote {
+            margin: 1.5rem 0;
+            padding-left: 1.2rem;
+            border-left: 3px solid var(--accent-purple);
+            font-style: italic;
+            color: #f1f5f9;
+        }
+
+        .grid-two-columns {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 1.5rem;
+        }
+
+        @media (min-width: 768px) {
+            .grid-two-columns {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        .danger-list li {
+            list-style-type: none;
+            position: relative;
+            padding-left: 1.7rem;
+        }
+
+        .danger-list li::before {
+            content: "✕";
+            position: absolute;
+            left: 0;
+            color: var(--warning-red);
+            font-weight: bold;
+        }
+
+        /* CONTENEDOR DE YOUTUBE ADAPTATIVO */
+        .video-container {
+            position: relative;
+            width: 100%;
+            padding-bottom: 56.25%;
+            height: 0;
+            overflow: hidden;
+            border-radius: 14px;
+            margin-bottom: 2.5rem;
+            border: 1px solid var(--card-border);
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.7);
+            background: #000;
+        }
+
+        .video-container iframe {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            border: 0;
+        }
+
+        /* --- ESTILOS DEL JUEGO DIDÁCTICO --- */
+        .game-box {
+            background: rgba(10, 16, 30, 0.85);
+            border: 2px dashed rgba(6, 182, 212, 0.4);
+            border-radius: 16px;
+            padding: 2rem;
+            margin-top: 1.5rem;
+        }
+
+        .game-ui {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 1.5rem;
+            background: rgba(0,0,0,0.4);
+            padding: 0.75rem 1.2rem;
+            border-radius: 10px;
+            font-weight: bold;
+            font-size: 0.95rem;
+        }
+
+        .game-ui span {
+            color: var(--primary-cyan);
+        }
+
+        .question-text {
+            font-size: 1.3rem;
+            color: #ffffff;
+            margin-bottom: 1.5rem;
+            font-weight: 600;
+        }
+
+        .options-list {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .btn-option {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--card-border);
+            color: #ffffff;
+            padding: 1rem 1.25rem;
+            border-radius: 10px;
+            cursor: pointer;
+            text-align: left;
+            font-size: 1.05rem;
+            transition: all 0.2s ease;
+        }
+
+        .btn-option:hover {
+            background: linear-gradient(to right, rgba(6, 182, 212, 0.1), rgba(168, 85, 247, 0.1));
+            border-color: var(--primary-cyan);
+            transform: translateX(5px);
+        }
+
+        .feedback-box {
+            margin-top: 1.5rem;
+            padding: 1.25rem;
+            border-radius: 10px;
+            display: none;
+            font-weight: 500;
+        }
+
+        .feedback-box.correct {
+            background: rgba(16, 185, 129, 0.15);
+            border: 1px solid var(--success-green);
+            color: #a7f3d0;
+        }
+
+        .feedback-box.wrong {
+            background: rgba(244, 63, 94, 0.15);
+            border: 1px solid var(--warning-red);
+            color: #fecdd3;
+        }
+
+        .btn-next {
+            display: none;
+            margin-top: 1.5rem;
+            background: linear-gradient(135deg, var(--primary-cyan), var(--accent-purple));
+            color: white;
+            border: none;
+            padding: 0.8rem 2rem;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            float: right;
+        }
+
+        .btn-next:hover {
+            filter: brightness(1.1);
+        }
+
+        .results-screen {
+            display: none;
+            text-align: center;
+            padding: 2rem 0;
+        }
+
+        .results-screen h4 {
+            font-size: 1.8rem;
+            margin-bottom: 1rem;
+            color: var(--primary-cyan);
+        }
+
+        .btn-restart {
+            margin-top: 1.5rem;
+            background: rgba(255,255,255,0.08);
+            color: white;
+            border: 1px solid var(--card-border);
+            padding: 0.7rem 1.5rem;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .btn-restart:hover {
+            background: rgba(255,255,255,0.15);
+        }
+
+        /* --- FIN ESTILOS DEL JUEGO --- */
+
+        /* SECCIÓN COMPLETADA: FOOTER INMERSIVO */
+        footer {
+            background: rgba(15, 23, 42, 0.9);
+            border-top: 1px solid var(--card-border);
+            padding: 4rem 2rem;
+            margin-top: 5rem;
+            backdrop-filter: blur(10px);
+        }
+
+        .footer-grid {
+            max-width: 1100px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 3rem;
+        }
+
+        @media (min-width: 768px) {
+            .footer-grid {
+                grid-template-columns: 1fr 1.5fr;
+            }
+        }
+
+        .footer-section h3 {
+            color: #ffffff;
+            font-size: 1.4rem;
+            margin-bottom: 1.5rem;
+            position: relative;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .footer-section h3::after {
+            content: '';
+            position: absolute;
+            left: 0;
+            bottom: -6px;
+            width: 40px;
+            height: 3px;
+            background: var(--primary-cyan);
+        }
+
+        .team-list {
+            list-style: none;
+            padding: 0;
+        }
+
+        .team-list li {
+            color: #e2e8f0;
+            font-size: 1.1rem;
+            margin-bottom: 0.75rem;
+            display: flex;
+            align-items: center;
+        }
+
+        .team-list li::before {
+            content: "•";
+            color: var(--primary-cyan);
+            font-size: 1.5rem;
+            margin-right: 10px;
+            line-height: 1;
+        }
+
+        .refs-list {
+            list-style: none;
+            padding: 0;
+        }
+
+        .refs-list li {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            margin-bottom: 1.2rem;
+            line-height: 1.5;
+            padding-left: 1.5rem;
+            position: relative;
+        }
+
+        .refs-list li::before {
+            content: attr(data-num);
+            position: absolute;
+            left: 0;
+            top: 0;
+            color: var(--accent-purple);
+            font-weight: bold;
+        }
+
+        .refs-list a {
+            color: var(--primary-cyan);
+            text-decoration: none;
+            word-break: break-all;
+            transition: color 0.2s ease;
+        }
+
+        .refs-list a:hover {
+            text-decoration: underline;
+            color: #22d3ee;
+        }
+
+        .footer-bottom {
+            text-align: center;
+            margin-top: 3rem;
+            padding-top: 2rem;
+            border-top: 1px solid rgba(255,255,255,0.04);
+            color: #64748b;
+            font-size: 0.85rem;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- CANVAS CON EMBLEMAS DE CONSUMISMO ANIMADOS -->
+    <canvas id="bg-canvas"></canvas>
+
+    <!-- PORTADA -->
+    <header>
+        <h1>consumismo</h1>
+        <p>¿Qué nos impulso a comprar más?</p>
+    </header>
+
+    <div class="container">
+
+        <!-- ¿QUÉ ES EL CONSUMISMO? -->
+        <section id="definicion">
+            <h2>¿Qué es el consumismo?</h2>
+            <div class="definition-container">
+                <div class="image-wrapper">
+                    <img class="web-image" src="https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&fit=crop&w=900&q=80" alt="Exceso de compras en bolsas comerciales">
+                </div>
+                <div class="definition-box">
+                    <p>Se define como consumismo a la tendencia a adquirir bienes y servicios de forma excesiva e innecesaria, comúnmente impulsado por la publicidad y la búsqueda de satisfacción.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- PROCESO DE INVESTIGACIÓN -->
+        <section id="metodologia">
+            <h2>Análisis de Contenido y Obtención de Datos</h2>
+            <div class="image-wrapper">
+                <img class="web-image" src="https://images.unsplash.com/photo-1551836022-d5d88e9218df?auto=format&fit=crop&w=1000&q=80" alt="Monitoreo digital de comercio masivo">
+            </div>
+            <p style="margin-bottom: 1rem; font-weight: bold; color: #fff;">Para estudiar este fenómeno, se siguió un proceso estructurado en tres pasos esenciales:</p>
+            <div class="stats-container">
+                <div class="stat-card">
+                    <h3>PASO 1</h3>
+                    <p>Primero se realizó una encuesta por medio de los formularios de Google para conocer las costumbres y acciones de la población Huauchinanguense.</p>
+                </div>
+                <div class="stat-card">
+                    <h3>PASO 2</h3>
+                    <p>Posteriormente se analizaron estos datos mediante una hoja de cálculo de Google para observar más detenidamente las respuestas.</p>
+                </div>
+                <div class="stat-card">
+                    <h3>PASO 3</h3>
+                    <p>Por último se investigaron a grandes rasgos en blogs de internet sobre las causas y consecuencias del consumismo en México.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- TÉCNICAS APLICADAS -->
+        <section id="tecnicas">
+            <h2>Técnicas de Investigación Utilizadas</h2>
+            <div class="techniques-grid">
+
+                <!-- TECNICA 1 -->
+                <div class="tech-card">
+                    <div class="tech-header t1">
+                        <h3>TECNICA 1: Encuesta en línea</h3>
+                    </div>
+                    <div class="tech-meta">
+                        <div><strong>Objetivos:</strong> Recopilar información sobre las costumbres y la cultura del consumo de la población huauchinanguense.</div>
+                        <div><strong>Fecha:</strong> 19/04/2026</div>
+                        <div><strong>Sujeto de aplicación:</strong> Huauchinanguenses de 14 a 20 años de edad.</div>
+                    </div>
+                    <div class="tech-body">
+                        <div class="steps-box">
+                            <h4>Pasos realizados:</h4>
+                            <ol>
+                                <li>Se creó la encuesta en Google Formularios.</li>
+                                <li>Se publicó y se difundió durante 2 días a habitantes de Huauchinango.</li>
+                                <li>Se analizó el contenido de las encuestas por medio de una hoja de cálculo.</li>
+                            </ol>
+                        </div>
+                        <div class="results-box">
+                            <h4>Resultados generales:</h4>
+                            <p>La encuesta arrojó que la mayoría de los encuestados no es consciente de lo que consumen ni el efecto que esto causa.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- TECNICA 2 -->
+                <div class="tech-card">
+                    <div class="tech-header t2">
+                        <h3>TECNICA 2: Entrevista en línea</h3>
+                    </div>
+                    <div class="tech-meta">
+                        <div><strong>Objetivos:</strong> Analizar el nivel de consumismo en nuestra comunidad mediante una encuesta en línea, con el fin de identificar los hábitos de compra, factores que influyen en el consumo y su impacto en la economía personal y social.</div>
+                        <div><strong>Fecha:</strong> 19/04/2026</div>
+                        <div><strong>Sujeto de aplicación:</strong> Población huauchinanguense de 14 a 20 años de edad.</div>
+                    </div>
+                    <div class="tech-body">
+                        <div class="steps-box">
+                            <h4>Pasos realizados:</h4>
+                            <ul>
+                                <li>Se estableció analizar el nivel de consumismo y los hábitos de compra de la población.</li>
+                                <li>Se elaboraron preguntas claras y sencillas sobre frecuencia de compra, productos adquiridos, influencia de redes sociales y gastos.</li>
+                                <li>Se determinó que la encuesta estaría dirigida a habitantes de Huauchinango con edades de 14 a 20 años.</li>
+                                <li>Se compartió el enlace a través de redes sociales, grupos locales y contactos personales.</li>
+                                <li>Se recopilaron las respuestas durante un periodo determinado.</li>
+                                <li>Se clasificaron y ordenaron los resultados obtenidos para su análisis.</li>
+                                <li>Se interpretaron los datos para identificar patrones de consumo y factores influyentes.</li>
+                            </ul>
+                        </div>
+                        <div class="results-box">
+                            <h4>Resultados generales:</h4>
+                            <p>En la conciencia de compras, nos damos cuenta de que no están lo bastante maduros como para tener conciencia de las consecuencias que hay.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- TECNICA 3 -->
+                <div class="tech-card">
+                    <div class="tech-header t3">
+                        <h3>TECNICA 3: Análisis de Contenido Digital</h3>
+                    </div>
+                    <div class="tech-meta">
+                        <div><strong>Objetivos:</strong> Interpretar, organizar y evaluar la información que se encuentra en los medios digitales. Buscamos identificar la información que hay en línea sobre el consumismo para entender qué impacto tiene. También para detectar los problemas que el consumismo causa.</div>
+                        <div><strong>Fecha de aplicación:</strong> 18 al 20 de Abril del 2026</div>
+                        <div><strong>Sujeto de aplicación:</strong> Páginas confiables en línea que hablen sobre el consumismo como: Secretaría del medio ambiente, Universidad Anáhuac y FACUA.</div>
+                    </div>
+                    <div class="tech-body">
+                        <div class="steps-box">
+                            <h4>Proceso realizado:</h4>
+                            <ol>
+                                <li>Buscar fuentes confiables.</li>
+                                <li>Recolectar la información.</li>
+                                <li>Filtrar la información obtenida.</li>
+                                <li>Analizar y entender las ideas principales.</li>
+                            </ol>
+                        </div>
+                        <div class="results-box">
+                            <h4>Resultados generales:</h4>
+                            <p><strong>Impulsores:</strong> Publicidad, modas, facilidad para comprar e influencia de otras personas.</p>
+                            <br>
+                            <p><strong>Efectos:</strong> Contaminación, agotamiento de recursos naturales y generación de basura.</p>
+                            <br>
+                            <p><strong>Recomendaciones:</strong> Comprar solo lo necesario, reutilizar y reciclar.</p>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- ANÁLISIS DETALLADO -->
+        <section id="estadisticas">
+            <h2>Análisis Detallado de Resultados</h2>
+            <div class="image-wrapper">
+                <img class="web-image" src="https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=1000&q=80" alt="Acumulación desmedida de infraestructura comercial">
+            </div>
+            <div class="stats-container">
+                <div class="stat-card" style="grid-column: span 1;">
+                    <h3>¿Conciencia de Compra Diaria?</h3>
+                    <blockquote style="margin: 0.5rem 0;">
+                        "La mayoría de participantes son conscientes de lo que compran, pero aún así hay quienes no prestan atención a sus compras, generando residuos innecesarios."
+                    </blockquote>
+                </div>
+                <div class="stat-card" style="grid-column: span 2;">
+                    <h3>Edad de los Participantes</h3>
+                    <ul style="margin-bottom: 1rem;">
+                        <li><strong>15-17 años:</strong> 42.9%</li>
+                        <li><strong>12-14 años:</strong> 35.7%</li>
+                        <li><strong>18-20 años:</strong> 21.4%</li>
+                    </ul>
+                    <p style="font-size: 0.95rem; color: var(--text-muted);">Mayormente adolescentes que, aunque les falta madurez sobre estas acciones, son idóneos para recibir educación al respecto.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- IMPACTO Y CONSECUENCIAS (YOUTUBE INTEGRADO) -->
+        <section id="impacto">
+            <h2>Consecuencias e Impacto Ambiental</h2>
+            
+            <div class="video-container">
+                <iframe 
+                    src="https://www.youtube.com/embed/KvydIJkaTwA" 
+                    title="Consecuencias e Impacto Ambiental del Consumismo" 
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" 
+                    allowfullscreen>
+                </iframe>
+            </div>
+
+            <div class="grid-two-columns">
+                <div class="stat-card">
+                    <h3>Impacto en el Planeta</h3>
+                    <ul style="margin-top: 0.5rem;">
+                        <li>El consumo excesivo daña los ecosistemas.</li>
+                        <li>Emisión de gases de efecto invernadero.</li>
+                        <li>Pérdida crítica de biodiversidad y deforestación.</li>
+                        <li>Contaminación severa de aire, agua y suelos.</li>
+                    </ul>
+                </div>
+                <div class="stat-card">
+                    <h3>Consecuencias Generales</h3>
+                    <ul class="danger-list" style="margin-top: 0.5rem;">
+                        <li>Agotamiento de recursos naturales.</li>
+                        <li>Contaminación masiva.</li>
+                        <li>Deudas personales y estrés financiero.</li>
+                        <li>Dependencia emocional.</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- DINÁMICA INTERACTIVA REFORZADORA ALEATORIA -->
+        <section id="aprendizaje-interactivo">
+            <h2>Pon a prueba tu criterio: Simulador Dinámico</h2>
+            <p style="color: var(--text-muted); margin-bottom: 1.5rem;">Cada intento selecciona un set diferente de dilemas al azar. ¡Demuestra que puedes vencer las estrategias del mercado!</p>
+            
+            <div class="game-box">
+                <div class="game-ui">
+                    <div>Situación: <span id="current-turn">1 de 4</span></div>
+                    <div>Puntos Conscientes: <span id="game-score">0</span></div>
+                </div>
+
+                <div id="quiz-playable">
+                    <p class="question-text" id="question-holder">Generando dilemas aleatorios...</p>
+                    <div class="options-list" id="options-holder"></div>
+                    <div class="feedback-box" id="feedback-holder"></div>
+                    <button class="btn-next" id="btn-next-step" onclick="nextQuestion()">Siguiente dilema</button>
+                    <div style="clear: both;"></div>
+                </div>
+
+                <div class="results-screen" id="results-holder">
+                    <h4>¡Simulación Terminada!</h4>
+                    <p id="evaluation-text" style="font-size: 1.2rem; margin-bottom: 1rem; color: #fff;"></p>
+                    <p id="sub-evaluation-text" style="color: var(--text-muted); max-width: 600px; margin: 0 auto;"></p>
+                    <button class="btn-restart" onclick="restartGame()">Volver a intentar (Nuevas preguntas)</button>
+                </div>
+            </div>
+        </section>
+
+    </div>
+
+    <!-- SECCIÓN DE PIE DE PÁGINA -->
+    <footer>
+        <div class="footer-grid">
+            <div class="footer-section">
+                <h3>Equipo</h3>
+                <ul class="team-list">
+                    <li>Sarah Kristal Cortes Ramírez</li>
+                    <li>Aline Cruz Garrido</li>
+                    <li>Ricardo Cruz González</li>
+                    <li>Abigail Cuevas Torres</li>
+                    <li>Juan Angel Cortes Luna</li>
+                    <li>Renata Domínguez Carrillo</li>
+                </ul>
+            </div>
+
+            <div class="footer-section">
+                <h3>Referencias Bibliográficas</h3>
+                <ul class="refs-list">
+                    <li data-num="1.">GREENPEACE ESPAÑA. (S. F.). CONSUMISMO. <br><a href="https://es.greenpeace.org/es/trabajamos-en/consumismo/" target="_blank">https://es.greenpeace.org/es/trabajamos-en/consumismo/</a></li>
+                    <li data-num="2.">SECRETARÍA DEL MEDIO AMBIENTE. (S. F.). CONSUMISMO. SEDEMA; RESIDUOS SÓLIDOS EN LA CIUDAD DE MÉXICO. <br><a href="http://data.sedema.cdmx.gob.mx:808/consumo_consciente,un_mentalidad_para_la_sostenibilidad" target="_blank">http://data.sedema.cdmx.gob.mx:808/consumo_consciente,un_mentalidad_para_la_sostenibilidad</a></li>
+                    <li data-num="3."><a href="https://investigacionnegocios.tec.mx" target="_blank">https://investigacionnegocios.tec.mx</a></li>
+                    <li data-num="4.">SANTIAGO, A. (S/F). CONSUMISMO. GOB.MX:8081. RECUPERADO EL 23 DE ABRIL DE 2026, DE <br><a href="http://data.sedema.cdmx.gob.mx:8081/residuos/index.php/consumismo" target="_blank">http://data.sedema.cdmx.gob.mx:8081/residuos/index.php/consumismo</a></li>
+                    <li data-num="5.">ANÁLISIS DEL CONSUMISMO DEL SIGLO XXI: ¿QUÉ PASA POR NUESTRAS MENTES? (S/F). ANAHUAC.MX. RECUPERADO EL 23 DE ABRIL DE 2026, DE <br><a href="https://www.anahuac.mx/iest/atenea-literaria/analisis-del-consumismo-del-siglo-xxi-que-pasa-por-nuestras-mentes" target="_blank">https://www.anahuac.mx/iest/atenea-literaria/analisis-del-consumismo-del-siglo-xxi-que-pasa-por-nuestras-mentes"</a></li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="footer-bottom">
+            <p>© 2026 Estudio del Fenómeno Socioeconómico del Consumismo — Huauchinango, Puebla.</p>
+        </div>
+    </footer>
+
+    <!-- SCRIPT DEL CANVAS Y SISTEMA DE PREGUNTAS ALEATORIAS -->
+    <script>
+        // Aparición fluida en scroll
+        const sections = document.querySelectorAll('section');
+        const options = { threshold: 0.1, rootMargin: "0px 0px -40px 0px" };
+
+        const observer = new IntersectionObserver(function(entries, observer) {
+            entries.forEach(entry => {
+                if(entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                    observer.unobserve(entry.target);
+                }
+            });
+        }, options);
+
+        sections.forEach(section => observer.observe(section));
+
+        // Canvas de Elementos del Consumismo
+        const canvas = document.getElementById('bg-canvas');
+        const ctx = canvas.getContext('2d');
+
+        let symbolsArray = [];
+        const maxSymbols = 40;
+        const glyphs = ['$', '🛒', '%'];
+
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+
+        window.addEventListener('resize', () => {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        });
+
+        class CommercialSymbol {
+            constructor() {
+                this.x = Math.random() * canvas.width;
+                this.y = Math.random() * canvas.height;
+                this.text = glyphs[Math.floor(Math.random() * glyphs.length)];
+                this.fontSize = Math.random() * 14 + 10;
+                this.speedY = -(Math.random() * 0.5 + 0.1);
+                this.speedX = Math.random() * 0.2 - 0.1;
+                this.alpha = Math.random() * 0.12 + 0.03;
+            }
+            update() {
+                this.y += this.speedY;
+                this.x += this.speedX;
+                if (this.y < -20) {
+                    this.y = canvas.height + 20;
+                    this.x = Math.random() * canvas.width;
+                }
+            }
+            draw() {
+                ctx.fillStyle = `rgba(6, 182, 212, ${this.alpha})`;
+                ctx.font = `${this.fontSize}px 'Segoe UI'`;
+                ctx.fillText(this.text, this.x, this.y);
+            }
+        }
+
+        function init() {
+            symbolsArray = [];
+            for (let i = 0; i < maxSymbols; i++) {
+                symbolsArray.push(new CommercialSymbol());
+            }
+        }
+
+        function animate() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            for (let i = 0; i < symbolsArray.length; i++) {
+                symbolsArray[i].update();
+                symbolsArray[i].draw();
+            }
+            requestAnimationFrame(animate);
+        }
+
+        init();
+        animate();
+
+
+        // --- POZO GENERAL DE PREGUNTAS (10 DILEMAS) ---
+        const masterQuestionPool = [
+            {
+                question: "Ves en TikTok un anuncio de unos tenis con luces y plataforma en súper tendencia. Tus tenis actuales están en perfecto estado, pero el video dice 'Últimas piezas en descuento'. ¿Qué haces?",
+                answers: [
+                    { text: "Los compras de inmediato usando ahorros. No te puedes quedar fuera de la tendencia masiva.", correct: false, feedback: "¡Caíste en la trampa! El análisis digital demostró que la publicidad y las modas artificiales en redes sociales son los mayores impulsores del consumo inconsciente en adolescentes." },
+                    { text: "Cierras la aplicación, esperas 48 horas y analizas si de verdad los necesitas o si solo es un impulso pasajero.", correct: true, feedback: "¡Excelente! Darle un respiro a tu cerebro rompe el ciclo de recompensa inmediata que usa la mercadotecnia para forzarte a gastar." }
+                ]
+            },
+            {
+                question: "Salió el nuevo modelo de teléfono celular. El tuyo funciona perfectamente, pero la campaña publicitaria asegura que el nuevo procesa fotos un 5% más rápido. ¿Cómo procedes?",
+                answers: [
+                    { text: "Buscas la forma de vender el tuyo o adquirir una deuda para tener el último modelo.", correct: false, feedback: "Cuidado. Esto se llama obsolescencia percibida. Comprar tecnología sin necesidad real acelera la generación de basura tecnológica y el agotamiento de recursos del planeta." },
+                    { text: "Mantienes tu teléfono actual. Reconoces que ese 5% de mejora no justifica el gasto ni el impacto ecológico de manufactura.", correct: true, feedback: "¡Muy bien! Estás aplicando el consumo consciente de la Secretaría del Medio Ambiente, evitando residuos sólidos innecesarios." }
+                ]
+            },
+            {
+                question: "Vas al centro comercial a comprar una libreta escolar que necesitas. Al llegar, ves una promoción de '3x2 en artículos de moda y mochilas'. ¿Qué decisión tomas?",
+                answers: [
+                    { text: "Compras únicamente la libreta que fuiste a buscar originalmente.", correct: true, feedback: "¡Exacto! Mantenerse enfocado en la necesidad real en lugar de las 'ofertas' previene la acumulación de objetos innecesarios." },
+                    { text: "Te llevas las 3 cosas para 'aprovechar la oferta', aunque termines gastando el doble del dinero planeado.", correct: false, feedback: "Trampa común. Las tiendas usan los paquetes masivos para obligarte a desalojar sus inventarios sobrantes bajo la ilusión de que estás ganando dinero." }
+                ]
+            },
+            {
+                question: "Un influencer que sigues publica un código de descuento exclusivo de 24 horas para un termo de agua de edición limitada. Ya tienes dos termos en tu cocina. ¿Qué haces?",
+                answers: [
+                    { text: "Ignoras la publicación. Sabes que el sentido de urgencia ('24 horas') es una estrategia psicológica para evitar que pienses racionalmente.", correct: true, feedback: "¡Excelente! Identificaste una de las mayores estrategias de presión en el análisis de contenido digital: la falsa escasez." },
+                    { text: "Usas el código de inmediato. Crees que es una gran oportunidad de ahorro para un artículo de colección.", correct: false, feedback: "La 'oportunidad de ahorro' es falsa si estás gastando en algo que de por sí no necesitabas comprar." }
+                ]
+            },
+            {
+                question: "Estás aburrido o estresado un fin de semana por la tarde y decides entrar a una app de compras solo 'a ver qué hay'. Terminas con tres productos en el carrito. ¿Qué significa esto?",
+                answers: [
+                    { text: "Estás usando las compras como un mecanismo emocional para aliviar el aburrimiento, generando dependencia emocional.", correct: false, feedback: "¡Cuidado! Nuestra investigación indica que el consumo se usa frecuentemente como analgésico emocional efímero, dañando la economía personal." },
+                    { text: "Cierras la aplicación y buscas una actividad recreativa que no involucre gastar dinero (ejercicio, leer, salir a caminar).", correct: true, feedback: "¡Gran decisión! Sustituir el estímulo de compra por hábitos saludables rompe el círculo vicioso del consumismo compulsivo." }
+                ]
+            },
+            {
+                question: "Quieres una playera nueva. Tienes dos opciones: una ultra barata en una app de 'Fast Fashion' internacional, o una un poco más cara de una tienda local hecha con materiales duraderos. ¿Cuál eliges?",
+                answers: [
+                    { text: "La opción ultra barata. Total, si se rompe o pasa de moda en dos meses, puedo comprar otra.", correct: false, feedback: "Esto alimenta directamente la acumulación de basura y la sobreexplotación textil que reporta Greenpeace, dañando severamente al planeta." },
+                    { text: "La opción local y duradera. Prefiero pagar más por una prenda que resista años y reduzca mi huella ecológica.", correct: true, feedback: "¡Brillante! Reducir la rotación de ropa disminuye drásticamente el volumen de microplásticos y desperdicios textiles en los vertederos." }
+                ]
+            },
+            {
+                question: "La batería de tus audífonos inalámbricos actuales dura una hora menos que al principio. El centro de servicio te dice que se puede cambiar la batería por un costo bajo, pero el vendedor te sugiere comprar el modelo nuevo. ¿Qué decides?",
+                answers: [
+                    { text: "Reparas tus audífonos actuales. Extender la vida útil de lo que ya tienes es clave para combatir el consumismo.", correct: true, feedback: "¡Perfecto! El reciclaje y la reparación reducen de forma directa la crisis de basura tecnológica mundial." },
+                    { text: "Compras el modelo nuevo. Piensas que reparar cosas viejas ya pasó de moda y es mejor estar actualizado.", correct: false, feedback: "Esa mentalidad de 'desechar en lugar de reparar' es el pilar del consumismo moderno que agota los recursos de la Tierra." }
+                ]
+            },
+            {
+                question: "Te sobra algo de dinero de tu presupuesto mensual. ¿Cuál crees que es la acción más alineada con un consumidor maduro y consciente?",
+                answers: [
+                    { text: "Buscar en qué gastarlo pronto para aprovechar que está disponible.", correct: false, feedback: "El dinero sobrante no es una invitación obligatoria al gasto. Esta conducta mantiene los niveles de estrés financiero reportados en las encuestas." },
+                    { text: "Ahorrarlo para metas a largo plazo, fondos de emergencia o invertirlo en tu educación.", correct: true, feedback: "¡Exacto! El ahorro inteligente construye estabilidad financiera y te desvincula de la necesidad de gratificación instantánea." }
+                ]
+            },
+            {
+                question: "Estás organizando una fiesta y necesitas vasos y platos. En el supermercado ves paquetes desechables muy baratos y vajillas reutilizables económicas pero que requieren lavarse. ¿Qué compras?",
+                answers: [
+                    { text: "Los vasos y platos desechables para ahorrar tiempo y tirarlos directamente al acabar.", correct: false, feedback: "Malas noticias. Los plásticos de un solo uso tardan siglos en degradarse y saturan de inmediato los sistemas de recolección de basura locales." },
+                    { text: "La opción reutilizable o pides a tus invitados que lleven su propio termo para evitar generar basura inútil.", correct: true, feedback: "¡Excelente iniciativa! Estás aplicando los principios de sustentabilidad de la SEDEMA reduciendo residuos desde el origen." }
+                ]
+            },
+            {
+                question: "Una marca de comida rápida te regala un juguete o accesorio coleccionable si compras un menú gigante que excede lo que puedes comer. ¿Qué haces?",
+                answers: [
+                    { text: "Pides el menú normal sin el coleccionable. No desperdicias comida ni acumulas plástico que terminará arrumbado.", correct: true, feedback: "¡Muy bien pensado! Rechazar los ganchos comerciales basados en baratijas de plástico cuida tu salud y el medio ambiente." },
+                    { text: "Compras el menú gigante solo para obtener el coleccionable de edición limitada, aunque dejes la mitad de la comida.", correct: false, feedback: "El desperdicio alimentario y la producción masiva de juguetes plásticos inútiles son subproductos graves del consumismo impulsivo." }
+                ]
+            }
+        ];
+
+        // --- SISTEMA DEL JUEGO ALEATORIO (ELIGE 4 PREGUNTAS) ---
+        let activeQuestions = [];
+        let internalIndex = 0;
+        let finalPoints = 0;
+        const QUESTIONS_TO_PLAY = 4; // Cambiado a 4 dilemas por ronda
+
+        function startNewRound() {
+            // Mezclar el pozo completo usando el algoritmo de Fisher-Yates
+            let poolCopy = [...masterQuestionPool];
+            for (let i = poolCopy.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [poolCopy[i], poolCopy[j]] = [poolCopy[j], poolCopy[i]];
+            }
+            
+            // Seleccionar las primeras 4 preguntas mezcladas
+            activeQuestions = poolCopy.slice(0, QUESTIONS_TO_PLAY);
+            internalIndex = 0;
+            finalPoints = 0;
+            
+            document.getElementById("quiz-playable").style.display = "block";
+            document.getElementById("results-holder").style.display = "none";
+            
+            loadQuestion();
+        }
+
+        function loadQuestion() {
+            const currentData = activeQuestions[internalIndex];
+            document.getElementById("current-turn").innerText = `${internalIndex + 1} de ${QUESTIONS_TO_PLAY}`;
+            document.getElementById("game-score").innerText = finalPoints;
+            document.getElementById("question-holder").innerText = currentData.question;
+            
+            const optionsContainer = document.getElementById("options-holder");
+            optionsContainer.innerHTML = "";
+            
+            document.getElementById("feedback-holder").style.display = "none";
+            document.getElementById("btn-next-step").style.display = "none";
+
+            currentData.answers.forEach(ans => {
+                const button = document.createElement("button");
+                button.className = "btn-option";
+                button.innerText = ans.text;
+                button.onclick = () => checkSelected(button, ans.correct, ans.feedback);
+                optionsContainer.appendChild(button);
+            });
+        }
+
+        function checkSelected(selectedButton, isCorrect, feedbackText) {
+            const btns = document.querySelectorAll(".btn-option");
+            btns.forEach(b => b.disabled = true);
+
+            const feedbackBox = document.getElementById("feedback-holder");
+            feedbackBox.style.display = "block";
+            feedbackBox.innerText = feedbackText;
+
+            if (isCorrect) {
+                feedbackBox.className = "feedback-box correct";
+                finalPoints++;
+                document.getElementById("game-score").innerText = finalPoints;
+            } else {
+                feedbackBox.className = "feedback-box wrong";
+            }
+
+            document.getElementById("btn-next-step").style.display = "block";
+        }
+
+        function nextQuestion() {
+            internalIndex++;
+            if (internalIndex < QUESTIONS_TO_PLAY) {
+                loadQuestion();
+            } else {
+                showFinalResults();
+            }
+        }
+
+        function showFinalResults() {
+            document.getElementById("quiz-playable").style.display = "none";
+            const resultsScreen = document.getElementById("results-holder");
+            resultsScreen.style.display = "block";
+
+            const title = document.getElementById("evaluation-text");
+            const sub = document.getElementById("sub-evaluation-text");
+
+            if (finalPoints === QUESTIONS_TO_PLAY) {
+                title.innerText = "¡Consumidor Consciente Puro! 🎯";
+                sub.innerText = "¡Puntuación perfecta! Tienes una madurez de consumo admirable en todas las áreas. No te dejas manipular por las ofertas trampa ni las tendencias de las redes sociales.";
+            } else if (finalPoints >= 2) {
+                title.innerText = "Consumidor en Progreso ⚖️";
+                sub.innerText = `Lograste ${finalPoints} de ${QUESTIONS_TO_PLAY} aciertos. Reconoces muchas de las estrategias de mercadotecnia, pero aún tienes debilidades con ciertos impulsos. ¡Sigue practicando!`;
+            } else {
+                title.innerText = "¡Alerta: Consumidor Compulsivo! 🛒🔥";
+                sub.innerText = "Caíste en la mayoría de los sesgos publicitarios analizados. Tus respuestas reflejan la falta de madurez de consumo identificada en las encuestas locales. ¡Vuelve a intentarlo para afinar tu criterio!";
+            }
+        }
+
+        function restartGame() {
+            startNewRound(); // Selecciona un set de preguntas completamente nuevo
+        }
+
+        // Ejecutar el juego con un set aleatorio al cargar la página por primera vez
+        startNewRound();
+    </script>
+</body>
+</html>
